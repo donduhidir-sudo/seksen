@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14171c" />
+  <title>SILVERLINE RACK-80 // 10-Band Hi-Fi System</title>
+  <style>
+    :root {
+      --bg-outer: #0d1014;
+      --rack-face: #1c2026;
+      --rack-panel: #252a32;
+      --rack-bevel: #353c47;
+      --rack-shadow: #090b0e;
+      --led-amber: #ffaa2b;
+      --led-green: #38e57c;
+      --led-red: #ff4d4d;
+      --text-main: #eef2f6;
+      --text-dim: #9aa5b4;
+      --accent-blue: #4da3ff;
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: radial-gradient(circle at top, #1b212b 0%, var(--bg-outer) 70%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .rack-tower {
+      width: 100%;
+      max-width: 720px;
+      background: linear-gradient(180deg, #282e38 0%, var(--rack-face) 12%, #171a1f 100%);
+      border: 2px solid #3c4452;
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .unit {
+      background: linear-gradient(180deg, var(--rack-panel) 0%, #1d2128 100%);
+      border: 1px solid var(--rack-bevel);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 14px var(--rack-shadow);
+    }
+
+    .unit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      letter-spacing: 1.4px;
+      color: var(--text-dim);
+      font-weight: 700;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #12151a;
+      border: 1px solid #2f3642;
+      color: var(--led-green);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--led-green);
+      box-shadow: 0 0 8px var(--led-green);
+    }
+
+    .vfd-screen {
+      background: #090d11;
+      border: 2px solid #303846;
+      border-radius: 8px;
+      padding: 10px;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.9);
+    }
+
+    .track-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .track-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--led-amber);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .time-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--accent-blue);
+      flex-shrink: 0;
+    }
+
+    canvas#spectrum {
+      width: 100%;
+      height: 110px;
+      display: block;
+      border-radius: 6px;
+      background: #06090c;
+    }
+
+    .controls-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      background: linear-gradient(180deg, #343b46 0%, #222730 100%);
+      color: var(--text-main);
+      border: 1px solid #485261;
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    button:active { transform: translateY(1px); }
+    button.active {
+      border-color: var(--led-amber);
+      color: var(--led-amber);
+      box-shadow: 0 0 10px rgba(255, 170, 43, 0.25);
+    }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    input[type="range"] {
+      accent-color: var(--led-amber);
+      cursor: pointer;
+    }
+
+    .vol-row input[type="range"] { flex: 1; }
+
+    .eq-header-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      align-items: end;
+      padding-top: 6px;
+      overflow-x: auto;
+    }
+
+    .eq-band {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 48px;
+    }
+
+    .eq-db {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: var(--led-amber);
+    }
+
+    .eq-slider {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      appearance: slider-vertical;
+      -webkit-appearance: slider-vertical;
+      width: 24px;
+      height: 120px;
+      padding: 0;
+    }
+
+    .eq-hz {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .playlist {
+      max-height: 190px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .track-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: #14181e;
+      border: 1px solid #2b323d;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .track-item.playing {
+      border-color: var(--led-green);
+      background: #13221a;
+    }
+
+    .track-title {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .del-btn {
+      padding: 4px 8px;
+      font-size: 11px;
+      background: #2b1719;
+      border-color: #5c272c;
+      color: #ff8a8a;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <main class="rack-tower">
+    <section class="unit">
+      <div class="unit-header">
+        <span>01 // MASTER CONTROL &amp; VFD ANALYZER</span>
+        <span>MODEL SR-8010</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h1 class="brand-title">SILVERLINE RACK-80</h1>
+        <button id="synthToggleBtn" type="button">80'S SYNTH BEAT: OFF</button>
+      </div>
+      <div class="status-row">
+        <span class="pill" id="dbStatus"><span class="dot"></span>INDEXEDDB: HAZIR</span>
+        <span class="pill" id="audioStatus" style="color:var(--led-amber); border-color:#3a3222;">
+          <span class="dot" style="background:var(--led-amber); box-shadow:0 0 8px var(--led-amber);"></span>
+          SES MOTORU: BEKLEMEDE
+        </span>
+      </div>
+
+      <div class="vfd-screen" style="margin-top:10px;">
+        <div class="track-meta">
+          <div class="track-name" id="currentTrackLabel">PARÇA SEÇİN VEYA 80'S SYNTH BEAT AÇIN</div>
+          <div class="time-readout" id="timeReadout">00:00 / 00:00</div>
+        </div>
+        <canvas id="spectrum" width="660" height="110"></canvas>
+      </div>
+
+      <div class="controls-bar">
+        <button id="prevBtn" type="button">⏮ ÖNCEKİ</button>
+        <button id="playBtn" type="button">▶ OYNAT</button>
+        <button id="stopBtn" type="button">⏹ DURDUR</button>
+        <button id="nextBtn" type="button">⏭ SONRAKİ</button>
+      </div>
+
+      <div class="vol-row">
+        <span>MASTER VOL</span>
+        <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8" />
+        <span id="volumeLabel">80%</span>
+      </div>
+    </section>
+
+    <section class="unit">
+      <div class="unit-header">
+        <span>02 // 10-BAND GRAPHIC EQUALIZER</span>
+        <div class="eq-header-actions">
+          <button type="button" data-preset="flat">FLAT</button>
+          <button type="button" data-preset="rock80">80s ROCK</button>
+          <button type="button" data-preset="bass">DEEP BASS</button>
+          <button type="button" data-preset="vocal">WARM VOCAL</button>
+        </div>
+      </div>
+      <div class="eq-grid" id="eqGrid"></div>
+    </section>
+
+    <section class="unit">
+      <div class="unit-header">
+        <span>03 // INDEXEDDB TAPE &amp; MEDIA DECK</span>
+        <button id="addFilesBtn" type="button">+ SES DOSYASI EKLE</button>
+      </div>
+      <input id="fileInput" type="file" accept="audio/*" multiple hidden />
+      <div class="playlist" id="playlist"></div>
+      <div class="hint">
+        Eklediğiniz ses dosyaları ve 10 bant EQ ayarları tarayıcıdaki <strong>IndexedDB</strong> veritabanında saklanır. Sayfayı kapatsanız bile çalma listeniz ve ayarlarınız korunur.
+      </div>
+    </section>
+  </main>
+
+  <audio id="audioEl" crossorigin="anonymous"></audio>
+
+  <script>
+    const FREQUENCIES = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+    const PRESETS = {
+      flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      rock80: [5, 4, 2, -1, -2, 1, 3, 5, 6, 5],
+      bass: [8, 7, 5, 2, 0, -1, 0, 1, 1, 0],
+      vocal: [-2, -1, 1, 3, 4, 4, 3, 2, 1, 0]
+    };
+
+    const DB_NAME = "SilverlineRack80DB";
+    const DB_VERSION = 1;
+
+    const audioEl = document.getElementById("audioEl");
+    const eqGrid = document.getElementById("eqGrid");
+    const playlistEl = document.getElementById("playlist");
+    const fileInput = document.getElementById("fileInput");
+    const addFilesBtn = document.getElementById("addFilesBtn");
+    const playBtn = document.getElementById("playBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const volumeLabel = document.getElementById("volumeLabel");
+    const currentTrackLabel = document.getElementById("currentTrackLabel");
+    const timeReadout = document.getElementById("timeReadout");
+    const synthToggleBtn = document.getElementById("synthToggleBtn");
+    const audioStatus = document.getElementById("audioStatus");
+    const dbStatus = document.getElementById("dbStatus");
+    const canvas = document.getElementById("spectrum");
+    const ctx = canvas.getContext("2d");
+
+    let db = null;
+    let audioCtx = null;
+    let analyser = null;
+    let masterGain = null;
+    let mediaSource = null;
+    let filters = [];
+    let eqGains = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    let tracks = [];
+    let currentIndex = -1;
+    let currentBlobUrl = null;
+    let synthInterval = null;
+    let synthStep = 0;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains("tracks")) {
+            database.createObjectStore("tracks", { keyPath: "id", autoIncrement: true });
+          }
+          if (!database.objectStoreNames.contains("settings")) {
+            database.createObjectStore("settings", { keyPath: "key" });
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function saveSetting(key, value) {
+      if (!db) return;
+      const tx = db.transaction("settings", "readwrite");
+      tx.objectStore("settings").put({ key, value });
+    }
+
+    function getSetting(key) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(null);
+        const tx = db.transaction("settings", "readonly");
+        const req = tx.objectStore("settings").get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function getAllTracks() {
+      return new Promise((resolve) => {
+        if (!db) return resolve([]);
+        const tx = db.transaction("tracks", "readonly");
+        const req = tx.objectStore("tracks").getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    function addTrackToDB(name, blob) {
+      return new Promise((resolve) => {
+        const tx = db.transaction("tracks", "readwrite");
+        const req = tx.objectStore("tracks").add({ name, blob, addedAt: Date.now() });
+        req.onsuccess = () => resolve(req.result);
+      });
+    }
+
+    function deleteTrackFromDB(id) {
+      return new Promise((resolve) => {
+        const tx = db.transaction("tracks", "readwrite");
+        const req = tx.objectStore("tracks").delete(id);
+        req.onsuccess = () => resolve();
+      });
+    }
+
+    function initAudioEngine() {
+      if (audioCtx) {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return;
+      }
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      mediaSource = audioCtx.createMediaElementSource(audioEl);
+      filters = FREQUENCIES.map((freq, idx) => {
+        const filter = audioCtx.createBiquadFilter();
+        if (idx === 0) filter.type = "lowshelf";
+        else if (idx === FREQUENCIES.length - 1) filter.type = "highshelf";
+        else {
+          filter.type = "peaking";
+          filter.Q.value = 1.4;
+        }
+        filter.frequency.value = freq;
+        filter.gain.value = eqGains[idx] || 0;
+        return filter;
+      });
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = parseFloat(volumeSlider.value);
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+
+      let chainNode = mediaSource;
+      for (const f of filters) {
+        chainNode.connect(f);
+        chainNode = f;
+      }
+      chainNode.connect(masterGain);
+      masterGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+
+      audioStatus.innerHTML = '<span class="dot"></span>WEB AUDIO: AKTİF';
+      audioStatus.style.color = "var(--led-green)";
+      audioStatus.style.borderColor = "#244732";
+    }
+
+    function buildEQ() {
+      eqGrid.innerHTML = "";
+      FREQUENCIES.forEach((hz, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "eq-band";
+
+        const dbVal = document.createElement("div");
+        dbVal.className = "eq-db";
+        dbVal.id = `eqVal-${idx}`;
+        const g = eqGains[idx] || 0;
+        dbVal.textContent = `${g > 0 ? "+" : ""}${g}dB`;
+
+        const slider = document.createElement("input");
+        slider.type = "range";
+        slider.className = "eq-slider";
+        slider.min = -12;
+        slider.max = 12;
+        slider.step = 1;
+        slider.value = g;
+        slider.id = `eqSlider-${idx}`;
+
+        slider.addEventListener("input", () => {
+          const val = parseInt(slider.value, 10);
+          eqGains[idx] = val;
+          dbVal.textContent = `${val > 0 ? "+" : ""}${val}dB`;
+          if (filters[idx]) filters[idx].gain.value = val;
+          saveSetting("eqGains", eqGains);
+        });
+
+        const hzLabel = document.createElement("div");
+        hzLabel.className = "eq-hz";
+        hzLabel.textContent = hz >= 1000 ? `${hz / 1000}k` : `${hz}`;
+
+        wrap.append(dbVal, slider, hzLabel);
+        eqGrid.appendChild(wrap);
+      });
+    }
+
+    function applyPreset(gains) {
+      eqGains = [...gains];
+      gains.forEach((val, idx) => {
+        const slider = document.getElementById(`eqSlider-${idx}`);
+        const label = document.getElementById(`eqVal-${idx}`);
+        if (slider) slider.value = val;
+        if (label) label.textContent = `${val > 0 ? "+" : ""}${val}dB`;
+        if (filters[idx]) filters[idx].gain.value = val;
+      });
+      saveSetting("eqGains", eqGains);
+    }
+
+    function renderPlaylist() {
+      playlistEl.innerHTML = "";
+      if (!tracks.length) {
+        playlistEl.innerHTML = '<div class="hint">Henüz kayıtlı parça yok. "+ SES DOSYASI EKLE" ile parça yükleyebilirsiniz.</div>';
+        return;
+      }
+      tracks.forEach((t, i) => {
+        const row = document.createElement("div");
+        row.className = `track-item ${i === currentIndex ? "playing" : ""}`;
+
+        const title = document.createElement("div");
+        title.className = "track-title";
+        title.textContent = `${i + 1}. ${t.name}`;
+        title.addEventListener("click", () => playTrackAt(i));
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del-btn";
+        del.textContent = "SİL";
+        del.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          await deleteTrackFromDB(t.id);
+          tracks = await getAllTracks();
+          if (currentIndex === i) {
+            audioEl.pause();
+            currentIndex = -1;
+            currentTrackLabel.textContent = "PARÇA SİLİNDİ";
+          } else if (currentIndex > i) {
+            currentIndex -= 1;
+          }
+          renderPlaylist();
+        });
+
+        row.append(title, del);
+        playlistEl.appendChild(row);
+      });
+    }
+
+    function playTrackAt(index) {
+      if (!tracks[index]) return;
+      initAudioEngine();
+      currentIndex = index;
+      const track = tracks[index];
+      if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+      currentBlobUrl = URL.createObjectURL(track.blob);
+      audioEl.src = currentBlobUrl;
+      audioEl.play().catch(() => {});
+      currentTrackLabel.textContent = `▶ ${track.name}`;
+      playBtn.textContent = "⏸ DURAKLAT";
+      saveSetting("lastIndex", currentIndex);
+      renderPlaylist();
+    }
+
+    function triggerSynthStep() {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const bassNotes = [55, 55, 65.41, 73.42, 55, 55, 82.41, 73.42];
+      const freq = bassNotes[synthStep % bassNotes.length];
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.24);
+      synthStep += 1;
+    }
+
+    function toggleSynthBeat() {
+      initAudioEngine();
+      if (synthInterval) {
+        clearInterval(synthInterval);
+        synthInterval = null;
+        synthToggleBtn.textContent = "80'S SYNTH BEAT: OFF";
+        synthToggleBtn.classList.remove("active");
+      } else {
+        synthStep = 0;
+        triggerSynthStep();
+        synthInterval = setInterval(triggerSynthStep, 260);
+        synthToggleBtn.textContent = "80'S SYNTH BEAT: ON";
+        synthToggleBtn.classList.add("active");
+      }
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function drawSpectrum() {
+      requestAnimationFrame(drawSpectrum);
+      ctx.fillStyle = "#06090c";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!analyser) {
+        ctx.fillStyle = "#394252";
+        ctx.font = "12px monospace";
+        ctx.fillText("SİNYAL BEKLENİYOR — OYNAT VEYA SYNTH BEAT AÇIN", 18, canvas.height / 2 + 4);
+        return;
+      }
+
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      analyser.getByteFrequencyData(dataArray);
+
+      const barCount = 44;
+      const step = Math.max(1, Math.floor(bufferLength / barCount));
+      const barWidth = (canvas.width - (barCount - 1) * 4) / barCount;
+
+      for (let i = 0; i < barCount; i++) {
+        const val = dataArray[i * step] / 255;
+        const barHeight = Math.max(4, val * (canvas.height - 16));
+        const x = i * (barWidth + 4);
+        const y = canvas.height - barHeight - 8;
+
+        ctx.fillStyle = val > 0.78 ? "#ff4d4d" : val > 0.45 ? "#ffaa2b" : "#38e57c";
+        ctx.fillRect(x, y, barWidth, barHeight);
+      }
+    }
+
+    addFilesBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        await addTrackToDB(file.name.replace(/\.[^/.]+$/, ""), file);
+      }
+      tracks = await getAllTracks();
+      renderPlaylist();
+      if (currentIndex === -1 && tracks.length > 0) {
+        playTrackAt(0);
+      }
+      fileInput.value = "";
+    });
+
+    playBtn.addEventListener("click", () => {
+      initAudioEngine();
+      if (audioEl.src) {
+        if (audioEl.paused) {
+          audioEl.play().catch(() => {});
+          playBtn.textContent = "⏸ DURAKLAT";
+        } else {
+          audioEl.pause();
+          playBtn.textContent = "▶ OYNAT";
+        }
+      } else if (tracks.length > 0) {
+        playTrackAt(currentIndex >= 0 ? currentIndex : 0);
+      } else if (!synthInterval) {
+        toggleSynthBeat();
+      }
+    });
+
+    stopBtn.addEventListener("click", () => {
+      audioEl.pause();
+      audioEl.currentTime = 0;
+      playBtn.textContent = "▶ OYNAT";
+      if (synthInterval) toggleSynthBeat();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (!tracks.length) return;
+      const nextIdx = currentIndex <= 0 ? tracks.length - 1 : currentIndex - 1;
+      playTrackAt(nextIdx);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (!tracks.length) return;
+      const nextIdx = (currentIndex + 1) % tracks.length;
+      playTrackAt(nextIdx);
+    });
+
+    audioEl.addEventListener("ended", () => {
+      if (tracks.length > 0) {
+        playTrackAt((currentIndex + 1) % tracks.length);
+      } else {
+        playBtn.textContent = "▶ OYNAT";
+      }
+    });
+
+    audioEl.addEventListener("timeupdate", () => {
+      timeReadout.textContent = `${formatTime(audioEl.currentTime)} / ${formatTime(audioEl.duration)}`;
+    });
+
+    volumeSlider.addEventListener("input", () => {
+      const v = parseFloat(volumeSlider.value);
+      volumeLabel.textContent = `${Math.round(v * 100)}%`;
+      if (masterGain) masterGain.gain.value = v;
+      saveSetting("volume", v);
+    });
+
+    synthToggleBtn.addEventListener("click", toggleSynthBeat);
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-preset");
+        if (PRESETS[key]) applyPreset(PRESETS[key]);
+      });
+    });
+
+    (async function boot() {
+      try {
+        db = await openDB();
+        const savedEq = await getSetting("eqGains");
+        if (Array.isArray(savedEq) && savedEq.length === 10) {
+          eqGains = savedEq;
+        }
+        const savedVol = await getSetting("volume");
+        if (typeof savedVol === "number") {
+          volumeSlider.value = savedVol;
+          volumeLabel.textContent = `${Math.round(savedVol * 100)}%`;
+        }
+        tracks = await getAllTracks();
+        const savedIdx = await getSetting("lastIndex");
+        if (typeof savedIdx === "number" && tracks[savedIdx]) {
+          currentIndex = savedIdx;
+          currentTrackLabel.textContent = `HAZIR: ${tracks[savedIdx].name}`;
+        }
+        dbStatus.innerHTML = '<span class="dot"></span>INDEXEDDB: AKTİF';
+      } catch {
+        dbStatus.textContent = "INDEXEDDB: SINIRLI";
+      }
+      buildEQ();
+      renderPlaylist();
+      drawSpectrum();
+    })();
+  </script>
+</body>
+</html>
